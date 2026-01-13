@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { assets } from "../../assets/assets";
+import axios from "axios";
 
 const AddFood = () => {
   const [image, setImage] = useState<File | null>(null);
@@ -18,6 +19,45 @@ const AddFood = () => {
       ...prev,
       [name]: value,
     }));
+  };
+
+  const onSubmitHandler = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!image) {
+      alert("Please upload an image.");
+      return;
+    }
+    const formData = new FormData();
+    formData.append(
+      "food",
+      new Blob([JSON.stringify(formData)], { type: "application/json" })
+    );
+    formData.append("file", image);
+
+    try {
+      const response = await axios.post(
+        "http://localhost:8080/api/foods",
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+      if (response.status === 200) {
+        alert("Food added successfully!");
+        setFormData({
+          name: "",
+          description: "",
+          price: "",
+          category: "",
+        });
+        setImage(null);
+      }
+    } catch (error) {
+      console.log("Error adding food:", error);
+      alert("Failed to add food. Please try again.");
+    }
   };
   return (
     <div className="mx-2 mt-2">
